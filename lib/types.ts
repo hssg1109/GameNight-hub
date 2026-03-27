@@ -37,8 +37,16 @@ export interface GameMetadata {
   updated_at?: string;
 }
 
+export interface OwnedExpansion {
+  id: number;
+  name: string;
+  thumbnail?: string;
+  yearPublished?: number;
+}
+
 export interface EnrichedGame extends BGGGame {
   metadata?: GameMetadata;
+  ownedExpansions?: OwnedExpansion[];
 }
 
 export const SITUATION_TAGS = [

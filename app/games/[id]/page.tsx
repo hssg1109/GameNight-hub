@@ -11,6 +11,9 @@ import {
   Tag,
   BarChart3,
   ChevronRight,
+  PlusCircle,
+  Youtube,
+  StickyNote,
 } from "lucide-react";
 import YouTubeEmbed from "@/components/YouTubeEmbed";
 import { BGGGame, GameMetadata } from "@/lib/types";
@@ -168,11 +171,11 @@ export default async function GameDetailPage({
           </div>
 
           {/* 설명 */}
-          {game.description && (
-            <div className="bg-white rounded-2xl border border-shelf-warm p-5">
-              <h2 className="text-lg font-semibold text-shelf-text mb-3">게임 소개</h2>
+          <div className="bg-white rounded-2xl border border-shelf-warm p-5">
+            <h2 className="text-lg font-semibold text-shelf-text mb-3">게임 소개</h2>
+            {game.description ? (
               <div
-                className="text-sm text-shelf-text-muted leading-relaxed line-clamp-5"
+                className="text-sm text-shelf-text-muted leading-relaxed"
                 dangerouslySetInnerHTML={{
                   __html: game.description
                     .replace(/&#10;/g, "<br/>")
@@ -180,16 +183,20 @@ export default async function GameDetailPage({
                     .replace(/&mdash;/g, "—"),
                 }}
               />
-            </div>
-          )}
+            ) : (
+              <p className="text-sm text-shelf-text-muted italic">
+                BGG에서 게임 설명을 불러오지 못했습니다. 관리자 페이지에서 메모를 추가하거나 BGG에서 직접 확인하세요.
+              </p>
+            )}
+          </div>
 
           {/* 설명서 */}
-          {(metadata?.rulebook_urls?.length ?? 0) > 0 && (
-            <div className="bg-white rounded-2xl border border-shelf-warm p-5">
-              <h2 className="text-lg font-semibold text-shelf-text mb-4 flex items-center gap-2">
-                <BookOpen className="w-5 h-5 text-blue-500" />
-                설명서
-              </h2>
+          <div className="bg-white rounded-2xl border border-shelf-warm p-5">
+            <h2 className="text-lg font-semibold text-shelf-text mb-4 flex items-center gap-2">
+              <BookOpen className="w-5 h-5 text-blue-500" />
+              설명서
+            </h2>
+            {(metadata?.rulebook_urls?.length ?? 0) > 0 ? (
               <div className="space-y-2">
                 {metadata!.rulebook_urls.map((entry, i) => (
                   <a
@@ -207,35 +214,62 @@ export default async function GameDetailPage({
                   </a>
                 ))}
               </div>
-            </div>
-          )}
+            ) : (
+              <div className="flex items-center gap-3 p-3 rounded-xl bg-blue-50/50 border border-blue-100 border-dashed">
+                <PlusCircle className="w-4 h-4 text-blue-300 shrink-0" />
+                <p className="text-sm text-blue-400">
+                  아직 등록된 설명서가 없습니다.{" "}
+                  <a href={`/admin/games/${game.id}`} className="underline hover:text-blue-600">
+                    관리 페이지
+                  </a>
+                  에서 PDF 링크를 추가해보세요.
+                </p>
+              </div>
+            )}
+          </div>
 
           {/* 유튜브 영상 */}
-          {(metadata?.youtube_urls?.length ?? 0) > 0 && (
-            <div className="bg-white rounded-2xl border border-shelf-warm p-5">
-              <h2 className="text-lg font-semibold text-shelf-text mb-4 flex items-center gap-2">
-                <span className="text-red-500">▶</span>
-                플레이 영상 / 리뷰
-              </h2>
+          <div className="bg-white rounded-2xl border border-shelf-warm p-5">
+            <h2 className="text-lg font-semibold text-shelf-text mb-4 flex items-center gap-2">
+              <Youtube className="w-5 h-5 text-red-500" />
+              플레이 영상 / 리뷰
+            </h2>
+            {(metadata?.youtube_urls?.length ?? 0) > 0 ? (
               <div className="space-y-6">
                 {metadata!.youtube_urls.map((entry, i) => (
                   <YouTubeEmbed key={i} url={entry.url} label={entry.label} />
                 ))}
               </div>
-            </div>
-          )}
+            ) : (
+              <div className="flex items-center gap-3 p-3 rounded-xl bg-red-50/50 border border-red-100 border-dashed">
+                <PlusCircle className="w-4 h-4 text-red-300 shrink-0" />
+                <p className="text-sm text-red-400">
+                  아직 등록된 영상이 없습니다.{" "}
+                  <a href={`/admin/games/${game.id}`} className="underline hover:text-red-600">
+                    관리 페이지
+                  </a>
+                  에서 YouTube 링크를 추가해보세요.
+                </p>
+              </div>
+            )}
+          </div>
 
           {/* 메모 */}
-          {metadata?.notes && (
-            <div className="bg-shelf-warm rounded-2xl border border-shelf-wood-light/30 p-5">
-              <h2 className="text-sm font-semibold text-shelf-text-muted uppercase tracking-wide mb-2">
-                메모
-              </h2>
+          <div className="bg-shelf-warm rounded-2xl border border-shelf-wood-light/30 p-5">
+            <h2 className="text-sm font-semibold text-shelf-text-muted uppercase tracking-wide mb-2 flex items-center gap-1.5">
+              <StickyNote className="w-4 h-4" />
+              메모
+            </h2>
+            {metadata?.notes ? (
               <p className="text-sm text-shelf-text whitespace-pre-wrap leading-relaxed">
                 {metadata.notes}
               </p>
-            </div>
-          )}
+            ) : (
+              <p className="text-sm text-shelf-text-muted italic">
+                이 게임에 대한 메모가 없습니다. 플레이 후기, 하우스 룰, 전략 팁 등을 기록해보세요.
+              </p>
+            )}
+          </div>
 
           {/* 카테고리 & 메카닉 */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

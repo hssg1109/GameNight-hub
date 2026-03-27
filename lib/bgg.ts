@@ -66,6 +66,46 @@ export async function fetchUserCollection(
   throw new Error("BGG 컬렉션 요청 시간 초과. 잠시 후 다시 시도해주세요.");
 }
 
+// ── 확장판 컬렉션 불러오기 ─────────────────────────────────────────────────────
+export async function fetchUserExpansions(
+  username: string,
+  retries = 5
+): Promise<Pick<BGGGame, "id" | "name" | "yearPublished" | "thumbnail">[]> {
+  const url = `${BGG_API_BASE}/collection?username=${encodeURIComponent(
+    username
+  )}&subtype=boardgameexpansion&own=1`;
+
+  const token = getStaticToken();
+
+  for (let i = 0; i < retries; i++) {
+    const res = await fetch(url, {
+      next: { revalidate: 3600 },
+      headers: buildHeaders(token),
+    });
+
+    if (res.status === 202) {
+      await sleep(3000 + i * 1000);
+      continue;
+    }
+    if (!res.ok) throw new Error(`BGG expansions API error: ${res.status}`);
+
+    const xml = await res.text();
+    const data = parser.parse(xml);
+    const items: unknown[] = data?.items?.item || [];
+
+    return items.map((item) => {
+      const it = item as Record<string, unknown>;
+      return {
+        id: parseInt(String(it["@_objectid"])),
+        name: getName(it.name as unknown[]),
+        yearPublished: parseInt(String(it.yearpublished)) || 0,
+        thumbnail: it.thumbnail ? `https:${it.thumbnail}` : "",
+      };
+    });
+  }
+  throw new Error("확장판 컬렉션 요청 시간 초과");
+}
+
 // ── 게임 상세 정보 ────────────────────────────────────────────────────────────
 export async function fetchGameDetail(id: number): Promise<BGGGame> {
   const url = `${BGG_API_BASE}/thing?id=${id}&stats=1`;

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { fetchGameDetail } from "@/lib/bgg";
 import { getGameMetadata } from "@/lib/supabase";
-import { MOCK_GAMES } from "@/data/mock-games";
+import { MOCK_GAMES, OWNED_EXPANSIONS } from "@/data/mock-games";
 
 export const runtime = "nodejs";
 
